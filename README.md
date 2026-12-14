@@ -1,115 +1,111 @@
-# Full-Stack-Private-Cloud-
+# Full-Stack Private Cloud Implementation
 
-Full Stack Private Cloud Implementation using Nextcloud on Rocky Linux
+![Nextcloud](https://img.shields.io/badge/Nextcloud-Hub-0082C9?style=for-the-badge&logo=nextcloud&logoColor=white)
+![Rocky Linux](https://img.shields.io/badge/Rocky_Linux-9.6-10B981?style=for-the-badge&logo=rockylinux&logoColor=white)
+![Apache](https://img.shields.io/badge/Apache-HTTP_Server-D22128?style=for-the-badge&logo=apache&logoColor=white)
+![MariaDB](https://img.shields.io/badge/MariaDB-Database-003545?style=for-the-badge&logo=mariadb&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-8.2-777BB4?style=for-the-badge&logo=php&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
 
-## Project Overview
-This project demonstrates the implementation of a private cloud storage system using
-Nextcloud deployed on Rocky Linux within an Oracle VirtualBox virtual machine.
-The system provides secure file storage, sharing, and cross-platform access while
-maintaining complete data control.
+A self-hosted **Full-Stack Private Cloud** built with **Nextcloud Hub** on a **LAMP stack** (Rocky Linux 9.6, Apache HTTP Server, MariaDB, and PHP 8.2). Designed for complete data ownership, secure file storage, and cross-platform access across Windows and Android devices—with both a **1-command Docker Compose setup** and an **automated Rocky Linux VM provisioning script**.
 
-## Implementation Steps
-1. **Virtual Machine Setup**  
-   A virtual machine was created using Oracle VirtualBox with allocated CPU, RAM, and storage resources. Rocky Linux 9.6 was installed as the guest operating system.
-
-2. **Network Configuration**  
-   The VM network adapter was configured in **Bridged mode** to allow access from external devices on the same network.
-
-3. **Web Server Installation**  
-   Apache HTTP Server was installed and configured to serve web applications.
-
-4. **Database Configuration**  
-   MariaDB database server was installed, secured, and a dedicated database and user were created for Nextcloud.
-
-5. **PHP Environment Setup**  
-   PHP 8.2 and required PHP extensions were installed to meet Nextcloud compatibility requirements.
-
-6. **Nextcloud Deployment**  
-   Nextcloud was downloaded, extracted into the Apache document root, and proper file permissions were applied.
-
-7. **Application Configuration**  
-   Nextcloud was configured through the web interface by creating an admin account and connecting it to the MariaDB database.
-
-8. **Security Configuration**  
-   Firewall rules were adjusted to allow HTTP/HTTPS traffic, and access permissions were properly configured.
-
-9. **Testing and Validation**  
-   The system was tested for file upload, download, and cross-platform access from Windows and Android devices.
-
-## Documentation
-Detailed configuration steps, screenshots, and testing results are available in the project report.
-
-
-## Tools & Technologies Used
-- Oracle VirtualBox
-- Rocky Linux 9.6 (64-bit)
-- Apache HTTP Server
-- MariaDB Database
-- PHP 8.2
-- Nextcloud Hub
-- Firewalld
-
+---
 
 ## System Architecture
-The private cloud system is deployed on a virtual machine using a full LAMP stack:
-- Linux as the operating system
-- Apache as the web server
-- MariaDB as the database backend
-- PHP as the runtime environment
-- Nextcloud as the cloud application
 
-The virtual machine is configured using a **Bridged Network Adapter**, enabling access from external devices on the same network.
+```mermaid
+flowchart LR
+    WIN["Windows Browser<br/>Web Client"] -->|"HTTP / HTTPS<br/>Bridged LAN"| APACHE
+    AND["Android Device<br/>Mobile Client"] -->|"HTTP / HTTPS<br/>Bridged LAN"| APACHE
 
+    subgraph VM["Private Cloud Host (Rocky Linux 9.6 VM / Docker)"]
+        APACHE["Apache HTTP Server<br/>+ Firewalld"] --> PHP["PHP 8.2 Runtime<br/>& Extensions"]
+        PHP --> NC["Nextcloud Hub<br/>Web UI & File Sync"]
+        NC --> DB[("MariaDB<br/>Metadata & Users")]
+    end
+```
 
-## Key Features
-- Self-hosted private cloud storage
-- Secure file upload and download
-- Web-based user interface
-- Cross-platform access (Windows & Android)
-- Full data ownership and privacy
+---
 
+## Quick Start (Run Anytime)
 
-## Project Structure
-- `Report/` – Final project report (PDF)
-- `Presentation/` – Project presentation (PPT)
-- `Screenshots/` – Implementation and result screenshots
+### Option A: 1-Command Local Launch (Docker Compose)
+Run the full Nextcloud + MariaDB stack on any machine with Docker installed:
 
-## 📸 Project Screenshots
+```bash
+git clone https://github.com/Rayat04/Full-Stack-Private-Cloud-.git
+cd Full-Stack-Private-Cloud-
+cp .env.example .env   # optional: customize DB passwords & port
+docker compose up -d
+```
+Then open **http://localhost:8080** in your browser to create your admin account. To stop it later, run `docker compose down`.
 
-### VirtualBox Running
-![VirtualBox Running](Screenshots/Virtual%20Box%20Running.png)
+### Option B: Automated Rocky Linux 9 VM Setup
+If you want to replicate the original Oracle VirtualBox + Rocky Linux 9.6 LAMP deployment, run the provisioning script as root on a fresh Rocky Linux 9 VM (with Bridged Networking enabled):
 
-### Rocky Linux IP Address
-![Rocky Linux IP](Screenshots/Rocky%20Linux%20IP%20Address.png)
+```bash
+git clone https://github.com/Rayat04/Full-Stack-Private-Cloud-.git
+cd Full-Stack-Private-Cloud-
+chmod +x scripts/setup-rocky-linux.sh
+sudo ./scripts/setup-rocky-linux.sh
+```
 
-### Apache Service Running
-![Apache Service](Screenshots/Apache%20Service%20Running.png)
+---
 
-### Nextcloud Setup Page
-![Nextcloud Setup](Screenshots/Nextcloud%20Setup%20Page.png)
+## Repository Structure
 
-### Nextcloud Dashboard
-![Nextcloud Dashboard](Screenshots/Nextcloud%20Dashboard.png)
+```text
+.
+├── docker-compose.yml            # 1-command Nextcloud + MariaDB stack
+├── .env.example                  # Environment template for Docker Compose
+├── scripts/
+│   └── setup-rocky-linux.sh      # Automated Rocky Linux 9 LAMP + Nextcloud installer
+├── Screenshots/                  # Implementation & verification screenshots
+├── Presentation/
+│   └── Project Presentation.pptx # Project slide deck
+├── Report/
+│   └── Project Report.pdf        # Complete academic project report
+├── LICENSE                       # MIT License
+└── README.md
+```
 
-### File Upload Proof
-![File Upload](Screenshots/File%20Upload%20Proof.png)
+---
 
-### Access from Windows Browser
-![Windows Browser](Screenshots/Windows%20Browser.png)
+## Implementation Highlights
+1. **Virtualization & Networking:** Provisioned Rocky Linux 9.6 in Oracle VirtualBox using a **Bridged Network Adapter** for direct LAN access from external devices.
+2. **LAMP Stack Configuration:** Configured Apache HTTP Server (`httpd`), MariaDB (dedicated database and least-privilege user), and PHP 8.2 with required Nextcloud extensions.
+3. **Firewall & Permissions:** Configured `firewalld` for HTTP/HTTPS traffic and applied strict `apache:apache` ownership on the Nextcloud web root and data directory.
+4. **Cross-Platform Validation:** Verified file upload/download and web access from both Windows and Android devices.
 
-## 📊 Project Presentation
+---
 
-[Click here to view the presentation](Presentation/Project%20Presentation.pptx)
-> Note: If the PPT does not preview in Github, please download to view.
+## Project Screenshots
 
-## 📄 Project Report
+### Infrastructure & Services
+| VirtualBox VM Running | Rocky Linux Bridged IP |
+|---|---|
+| ![VirtualBox Running](Screenshots/Virtual%20Box%20Running.png) | ![Rocky Linux IP](Screenshots/Rocky%20Linux%20IP%20Address.png) |
 
-[Click here to download the project report](Report/Project%20Report.pdf)
-> Note: If the PDF does not preview in GitHub, please download to view.
+| Apache Service Active | Nextcloud Setup Page |
+|---|---|
+| ![Apache Service](Screenshots/Apache%20Service%20Runnin.png) | ![Nextcloud Setup](Screenshots/Nextcloud%20Setup%20Page.png) |
 
-## Author
-**Name:** Anush Rayat  
-**Project Type:** Individual Academic Project  
+### Nextcloud Hub & Cross-Platform Access
+| Nextcloud Dashboard | File Upload Verification |
+|---|---|
+| ![Nextcloud Dashboard](Screenshots/Nextcloud%20Dashboard%20.png) | ![File Upload](Screenshots/File%20Upload%20Proof.png) |
 
-## Platform
-Oracle VirtualBox with Rocky Linux 9.6
+| Windows Browser Access |
+|---|
+| ![Windows Browser](Screenshots/Windows%20Browser.png) |
+
+---
+
+## Documentation
+- [Project Report (PDF)](Report/Project%20Report.pdf) — Full implementation details, architecture, and testing results.
+- [Project Presentation (PPTX)](Presentation/Project%20Presentation.pptx) — Summary slide deck.
+
+---
+
+**Anush Rayat** · Individual Academic Project · [MIT License](LICENSE)
